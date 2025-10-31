@@ -43,11 +43,10 @@ $(OBJ):
 
 SRC_HDMI_COMMON = \
 	digital/hdmi/video_timing_gen.v \
-	digital/hdmi/pattern_gen.v \
+	digital/hdmi/pattern_gen_ctrl.v \
 	digital/hdmi/tmds_encoder.v
 
 # 5x serialization HDMI implementation (open-source, works with Yosys)
-
 SRC_HDMI_5X = \
 	digital/hdmi/hdmi_top.v
 
@@ -55,12 +54,27 @@ SRC_PLL = \
 	digital/pll/pll.v \
 	digital/pll/pll_126mhz_5x.v
 
+# Register bank
+SRC_RB = \
+	digital/rb_fpga_template/rb_fpga_template.sv
+
+# UART interface
+SRC_UART = \
+	digital/uart_if/uart_if.v
+
+# PWM module
+SRC_PWM = \
+	digital/pwm/pwm.v
+
 # Use 5x serialization for open-source toolchain compatibility
 
 SRC_HDMI = $(SRC_HDMI_COMMON) $(SRC_HDMI_5X)
 
 SRC_LIST = \
 	digital/fpga_template/fpga_template.sv \
+	$(SRC_RB) \
+	$(SRC_UART) \
+	$(SRC_PWM) \
 	$(SRC_HDMI) \
 	$(SRC_PLL)
 
@@ -77,7 +91,7 @@ test:
 
 conv2v: $(SRC_SV)
 	$(foreach s,$(SRC_SV), \
-	  $(shell sv2v -v -I$(WS)/digital --siloed -D$(BOARD_DEFINE) $(s) > $(s).conv.v) \
+	  $(shell sv2v -v -I$(WS)/digital/rb_fpga_template -I$(WS)/digital --siloed -D$(BOARD_DEFINE) $(WS)/digital/rb_fpga_template/rb_fpga_template_struct.svh $(s) > $(s).conv.v) \
 	  $(info Converting systemverilog $(s) : ))
 
 $(OBJ)/$(PROJ).json: conv2v $(SRC) | $(OBJ) 

@@ -12,9 +12,10 @@ typedef struct packed {
   logic       monitor_flag;                    // Monitor internal flag
   logic [7:0] pwm_duty;                        // Counter value for pwm
   logic [7:0] debug_led;                       // Debug led signals
-  logic [7:0] debug_data0;                     // Data store
-  logic [7:0] debug_data1;                     // Data store
-  logic [7:0] debug_data2;                     // Data store
+  logic [7:0] pattern_select;                  // HDMI pattern select
+  logic [7:0] color_red;                       // Solid color red value
+  logic [7:0] color_green;                     // Solid color green value
+  logic [7:0] color_blue;                      // Solid color blue value
 } rb_sys_cfg_wire_t;
 
 // Wire interface for dsp_cfg

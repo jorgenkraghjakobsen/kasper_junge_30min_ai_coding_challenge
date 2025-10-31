@@ -7,6 +7,12 @@ module hdmi_top (
     input wire clk_serial,     // 126 MHz serial clock from PLL (5x pixel clock)
     input wire resetb,
 
+    // Pattern control inputs (from register bank)
+    input wire [7:0] pattern_select,
+    input wire [7:0] color_red_in,
+    input wire [7:0] color_green_in,
+    input wire [7:0] color_blue_in,
+
     // Serial outputs (before differential buffering)
     // ELVDS_OBUF will be instantiated at top level
     output wire tmds_clk_serial,   // Serial clock data
@@ -54,12 +60,31 @@ module hdmi_top (
 
     wire resetb_pixel = resetb_sync2;
 
+    // ========================================
+    // WIRE DECLARATIONS
+    // ========================================
 
+    // Video timing signals
+    wire [9:0] h_count;
+    wire [9:0] v_count;
+    wire h_sync;
+    wire v_sync;
+    wire video_active;
+    wire new_frame;
 
-// TMDS encoded signals
-wire [9:0] tmds_red;
-wire [9:0] tmds_green;
-wire [9:0] tmds_blue;
+    // RGB color signals from pattern generator
+    wire [7:0] red;
+    wire [7:0] green;
+    wire [7:0] blue;
+
+    // TMDS encoded signals
+    wire [9:0] tmds_red;
+    wire [9:0] tmds_green;
+    wire [9:0] tmds_blue;
+
+    // ========================================
+    // VIDEO TIMING GENERATOR
+    // ========================================
 
 // Video timing generator
 video_timing_gen timing_gen_inst (
@@ -73,17 +98,32 @@ video_timing_gen timing_gen_inst (
     .new_frame(new_frame)
 );
 
-// Pattern generator (color bars)
-pattern_gen pattern_inst (
+    // ========================================
+    // PATTERN GENERATOR (with register control)
+    // ========================================
+
+// Pattern generator with register control
+pattern_gen_ctrl pattern_inst (
     .clk_pixel(clk_pixel_int),
     .resetb(resetb_pixel),
     .video_active(video_active),
     .h_count(h_count),
     .v_count(v_count),
+
+    // Pattern control from registers
+    .pattern_select(pattern_select),
+    .color_red_in(color_red_in),
+    .color_green_in(color_green_in),
+    .color_blue_in(color_blue_in),
+
     .red(red),
     .green(green),
     .blue(blue)
 );
+
+    // ========================================
+    // TMDS ENCODERS
+    // ========================================
 
 // TMDS encoders for each color channel
 tmds_encoder tmds_red_inst (
@@ -113,8 +153,12 @@ tmds_encoder tmds_blue_inst (
     .tmds_out(tmds_blue)
 );
 
-// Serializers using Gowin OSER10 primitives with 5x clock
-// OSER10 in DDR mode: 5 cycles × 2 edges = 10 bits serialized
+    // ========================================
+    // SERIALIZERS (OSER10)
+    // ========================================
+    // Serializers using Gowin OSER10 primitives with 5x clock
+    // OSER10 in DDR mode: 5 cycles × 2 edges = 10 bits serialized
+
 // Channel 2 (Red)
 wire serial_red;
 OSER10 #(

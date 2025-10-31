@@ -47,31 +47,40 @@
       "description" : "Debug led signals"
     },
     {
-      "symbol"      : "sys_cfg.debug_data0",
-      "address"     : "0x04",
+      "symbol"      : "sys_cfg.pattern_select",
+      "address"     : "0x03",
       "pos"         : "0",
       "size"        : "8",
       "reset"       : "0",
       "readonly"    : "0",
-      "description" : "Data store"
+      "description" : "HDMI pattern select"
     },
     {
-      "symbol"      : "sys_cfg.debug_data1",
+      "symbol"      : "sys_cfg.color_red",
+      "address"     : "0x04",
+      "pos"         : "0",
+      "size"        : "8",
+      "reset"       : "255",
+      "readonly"    : "0",
+      "description" : "Solid color red value"
+    },
+    {
+      "symbol"      : "sys_cfg.color_green",
       "address"     : "0x05",
       "pos"         : "0",
       "size"        : "8",
-      "reset"       : "1",
+      "reset"       : "0",
       "readonly"    : "0",
-      "description" : "Data store"
+      "description" : "Solid color green value"
     },
     {
-      "symbol"      : "sys_cfg.debug_data2",
+      "symbol"      : "sys_cfg.color_blue",
       "address"     : "0x06",
       "pos"         : "0",
       "size"        : "8",
-      "reset"       : "2",
+      "reset"       : "255",
       "readonly"    : "0",
-      "description" : "Data store"
+      "description" : "Solid color blue value"
     },
     {
       "symbol"      : "dsp_cfg.bypass_enable",

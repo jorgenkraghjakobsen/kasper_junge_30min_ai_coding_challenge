@@ -59,9 +59,10 @@ func main() {
 		{2, "monitor_flag", "sys_cfg", 0, 1, 2, 0, true, "Monitor internal flag", "Long"}, //Read only
 		{3, "pwm_duty", "sys_cfg", 1, 8, 0, 0x85, false, "Counter value for pwm", "Long"},
 		{4, "debug_led", "sys_cfg", 2, 8, 0, 0x02, false, "Debug led signals", "Debug led signals"},
-		{5, "debug_data0", "sys_cfg", 4, 8, 0, 0x00, false, "Data store", "Data store"},
-		{6, "debug_data1", "sys_cfg", 5, 8, 0, 0x01, false, "Data store", "Data store"},
-		{7, "debug_data2", "sys_cfg", 6, 8, 0, 0x02, false, "Data store", "Data store"},
+		{5, "pattern_select", "sys_cfg", 3, 8, 0, 0x00, false, "HDMI pattern select", "0=colorbars, 1=solid color"},
+		{6, "color_red", "sys_cfg", 4, 8, 0, 0xFF, false, "Solid color red value", "Red channel (0-255)"},
+		{7, "color_green", "sys_cfg", 5, 8, 0, 0x00, false, "Solid color green value", "Green channel (0-255)"},
+		{8, "color_blue", "sys_cfg", 6, 8, 0, 0xFF, false, "Solid color blue value", "Blue channel (0-255)"},
 	}
 
 	//syid, name, 					section, address, size, pos, reset, readonly, shortDescription, longDescription 		 make the rest of the 3 registers for adress 0, and offseet the rest
