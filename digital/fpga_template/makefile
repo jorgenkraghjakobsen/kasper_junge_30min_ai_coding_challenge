@@ -36,7 +36,6 @@ SRC_INC 	= $(WS)/digital
 # Create Object build dir
 
 $(OBJ):
-
 	mkdir -p $@
 
 
@@ -84,15 +83,12 @@ SRC_V  = $(filter %.v ,$(SRC))
 SRC_CONV = $(addsuffix .conv.v,$(SRC_SV))
 
 test:
-
 	@echo $(SRC_CONV)
-
-
 
 conv2v: $(SRC_SV)
 	$(foreach s,$(SRC_SV), \
-	  $(shell sv2v -v -I$(WS)/digital/rb_fpga_template -I$(WS)/digital --siloed -D$(BOARD_DEFINE) $(WS)/digital/rb_fpga_template/rb_fpga_template_struct.svh $(s) > $(s).conv.v) \
-	  $(info Converting systemverilog $(s) : ))
+	$(shell sv2v -v -I$(WS)/digital/rb_fpga_template -I$(WS)/digital --siloed -D$(BOARD_DEFINE) $(WS)/digital/rb_fpga_template/rb_fpga_template_struct.svh $(s) > $(s).conv.v) \
+	$(info Converting systemverilog $(s) : ))
 
 $(OBJ)/$(PROJ).json: conv2v $(SRC) | $(OBJ) 
 	echo "#Yosys build script" > $(OBJ)/yosys.cmd
@@ -106,13 +102,10 @@ $(OBJ)/$(PROJ)_pnr.json: $(OBJ)/$(PROJ).json $(WS)/digital/$(PROJ)/$(CST_FILE)
 	nextpnr-himbaechel --freq 27 --json $(OBJ)/$(PROJ).json --write $(OBJ)/$(PROJ)_pnr.json \
 	--device ${DEVICE} --vopt family=${FAMILY} --vopt cst=$(WS)/digital/$(PROJ)/$(CST_FILE)
 
-
 $(OBJ)/$(PROJ).fs: $(OBJ)/$(PROJ)_pnr.json
 	gowin_pack -d ${FAMILY} -o $(OBJ)/$(PROJ).fs $(OBJ)/$(PROJ)_pnr.json
 
-
 build: $(OBJ)/$(PROJ).fs
-
 
 # Flash to Eprom and reboot
 flash:
