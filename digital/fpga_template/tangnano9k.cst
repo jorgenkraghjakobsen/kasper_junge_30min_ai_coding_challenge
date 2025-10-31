@@ -69,30 +69,3 @@ IO_PORT "tx_state_mon[1]" DRIVE=8 IO_TYPE=LVCMOS33;
 
 IO_LOC  "clk" 52;
 IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
-
-// HDMI TMDS outputs for Tang Nano 9K
-// Using simple LVCMOS33 outputs (not differential) due to limited LVDS resources
-// Using only pins from Bank 0/1/2 to avoid Bank 3 LVCMOS18 conflict with LEDs
-IO_LOC  "tmds_d2_p" 25;
-IO_PORT "tmds_d2_p" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-
-IO_LOC  "tmds_d2_n" 26;
-IO_PORT "tmds_d2_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-
-IO_LOC  "tmds_d1_p" 27;
-IO_PORT "tmds_d1_p" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-
-IO_LOC  "tmds_d1_n" 28;
-IO_PORT "tmds_d1_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-
-IO_LOC  "tmds_d0_p" 29;
-IO_PORT "tmds_d0_p" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-
-IO_LOC  "tmds_d0_n" 30;
-IO_PORT "tmds_d0_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-
-IO_LOC  "tmds_clk_p" 31;
-IO_PORT "tmds_clk_p" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
-
-IO_LOC  "tmds_clk_n" 32;
-IO_PORT "tmds_clk_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
