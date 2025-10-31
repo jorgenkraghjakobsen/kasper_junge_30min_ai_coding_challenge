@@ -1,0 +1,35 @@
+// Constraint file for HDMI simple LVDS test
+// Tang Nano 20K (GW2AR-18C)
+// NO ELVDS_OBUF - tools auto-generate _n from LVDS25 constraint
+
+// Debug LEDs (active LOW on Tang Nano 20K)
+IO_LOC  "debug_led[0]" 15;
+IO_PORT "debug_led[0]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC  "debug_led[1]" 16;
+IO_PORT "debug_led[1]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC  "debug_led[2]" 17;
+IO_PORT "debug_led[2]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC  "debug_led[3]" 18;
+IO_PORT "debug_led[3]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC  "debug_led[4]" 19;
+IO_PORT "debug_led[4]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+IO_LOC  "debug_led[5]" 20;
+IO_PORT "debug_led[5]" DRIVE=8 IO_TYPE=LVCMOS33;
+
+// Clock input - 27 MHz onboard oscillator
+IO_LOC  "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33;
+
+// Reset button - S1 (pulls HIGH when pressed on Tang Nano 20K)
+IO_LOC  "btn_s1_resetb" 88;
+IO_PORT "btn_s1_resetb" IO_TYPE=LVCMOS33;
+
+// HDMI clock output - LVDS differential
+// Correct mapping: Clock is on pins 33/34
+IO_LOC  "hdmi_clk_p" 33,34;
+IO_PORT "hdmi_clk_p" IO_TYPE=LVDS25;

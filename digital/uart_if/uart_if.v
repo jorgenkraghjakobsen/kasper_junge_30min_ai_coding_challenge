@@ -33,9 +33,10 @@ module uart_if (
 );
 
 // UART parameters
-parameter CLK_FREQ = 27000000;  // 27 MHz system clock
-parameter BAUD_RATE = 115200;   // Standard baud rate
-parameter BIT_TIMER = CLK_FREQ / BAUD_RATE;  // ~234 for 27MHz/115200
+parameter CLK_FREQ =  27000000;  // 27 MHz cyrstam on pin 4 
+//parameter CLK_FREQ = 100000000;  // 100 MHz system clock (MS5351 output) on pin 11
+parameter BAUD_RATE = 115200;    // Standard baud rate
+parameter BIT_TIMER = CLK_FREQ / BAUD_RATE;  // ~868 for 100MHz/115200
 
 // UART receiver
 reg [15:0] rx_clk_divider;
