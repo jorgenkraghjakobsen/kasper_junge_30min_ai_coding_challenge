@@ -1,14 +1,11 @@
 // Boiler plate for a midsize fpga project 
 // 
 
-import fpga_template_pkg::*; 
+ 
 
 module fpga_template_top
     (
     input   clk,
-    //---I2C----------- (Disabled - pins used for UART monitors)
-    //input   i2c_scl,
-    //inout   i2c_sda,
     
     //---UART----------
     input   uart_rx,    // Pin 70 - RX from USB/FTDI
@@ -18,19 +15,22 @@ module fpga_template_top
     output pwm_out,
     //---Debug---------
     output  [5:0] debug_led,
-    
+
+    //---HDMI---------- (LVDS differential outputs - _n unassigned)
+    output tmds_clk_p,
+    output tmds_clk_n,
+    output tmds_d0_p,
+    output tmds_d0_n,
+    output tmds_d1_p,
+    output tmds_d1_n,
+    output tmds_d2_p,
+    output tmds_d2_n,
+
     input   btn_s1_resetb,     // Button 1 input
     input   btn_s2            // Button 2 input
     );
 
-assign debug_led = ~sys_cfg.debug_led; // Inverted for Tang Nano 20K active-LOW LEDs
-
-//--------------------------------------------------------------------------------------------------------
-// Clock and reset
-//--------------------------------------------------------------------------------------------------------
-
-// Reset button behavior differs between boards:
-// Tang Nano 9K:  Button pulls LOW when pressed  (active LOW)
+wire hdmi_pll_locked;
 // Tang Nano 20K: Button pulls HIGH when pressed (active HIGH)
 wire resetb;
 `ifdef TANGNANO20K
@@ -41,114 +41,68 @@ wire resetb;
     assign resetb = ~btn_s1_resetb;   // Default to 20K behavior
 `endif 
 
-// Direct clock insert PLL here when needed
 
-//--------------------------------------------------------------------------------------------------------
-// Register bank structs  
-//--------------------------------------------------------------------------------------------------------
-rb_sys_cfg_wire_t sys_cfg;
-rb_dsp_cfg_wire_t dsp_cfg;
 
-//--------------------------------------------------------------------------------------------------------
-// Interface signals (shared between I2C and UART)
-//--------------------------------------------------------------------------------------------------------
-wire [7:0] rb_address;
-wire [7:0] rb_data_write_to_reg;
-wire [7:0] rb_data_read_from_reg;
-wire rb_reg_en;
-wire rb_write_en;
-wire [1:0] rb_streamSt_mon;
+wire clk_pixel;
+wire clk_serial;  // 5x pixel clock for TMDS serialization
 
-// I2C interface signals
-wire [7:0] i2c_address;
-wire [7:0] i2c_data_write_to_reg;
-wire i2c_reg_en;
-wire i2c_write_en;
-wire [1:0] i2c_streamSt_mon;
-
-// UART interface signals
-wire [7:0] uart_address;
-wire [7:0] uart_data_write_to_reg;
-wire uart_reg_en;
-wire uart_write_en;
-wire [1:0] uart_streamSt_mon;
-
-//--------------------------------------------------------------------------------------------------------
-// I2C interface - DISABLED (pins used for UART monitors)
-//--------------------------------------------------------------------------------------------------------
-/*i2c_if i2c_inst (
-    .clk                (clk),
-    .resetb             (resetb),
-    .sda                (i2c_sda),
-    .scl                (i2c_scl),
-    .address            (i2c_address),
-    .data_write_to_reg  (i2c_data_write_to_reg),
-    .data_read_from_reg (rb_data_read_from_reg),
-    .reg_en             (i2c_reg_en),
-    .write_en           (i2c_write_en),
-    .streamSt_mon       (i2c_streamSt_mon)
-);*/
-
-//--------------------------------------------------------------------------------------------------------
-// UART interface
-//--------------------------------------------------------------------------------------------------------
-uart_if uart_inst (
-    .clk                (clk),
-    .resetb             (resetb),
-    .uart_rx            (uart_rx),
-    .uart_tx            (uart_tx),
-
-    .address            (uart_address),
-    .data_write_to_reg  (uart_data_write_to_reg),
-    .data_read_from_reg (rb_data_read_from_reg),
-    .reg_en             (uart_reg_en),
-    .write_en           (uart_write_en),
-    .streamSt_mon       (uart_streamSt_mon)
+pll_126mhz_5x pll_inst (
+    .clk_in(clk),
+    .rst_n(resetb),
+    .clk_5x(clk_serial),
+    .pll_lock(hdmi_pll_locked)
 );
-//    // Debug interface
-//    .debug_send         (debug_uart_send),
-//    .debug_data         (debug_uart_data),
-//    .debug_out          (uart_debug_out),
-//    .debug_rx_data_valid (debug_rx_data_valid),
-//    .rx_state_mon       (),
-//    .proto_state_mon    (),
-//    .tx_state_mon       (uart_tx_state_mon)  // Critical: prevents TX optimization
-//);
-
-
-assign rb_address           = uart_address;
-assign rb_data_write_to_reg = uart_data_write_to_reg;
-assign rb_reg_en            = uart_reg_en;
-assign rb_write_en          = uart_write_en;
-assign rb_streamSt_mon      = uart_streamSt_mon; 
 
 //--------------------------------------------------------------------------------------------------------
-// Register bank        
-//-------------------------------------------------------------------------------------------------------- 
-rb_fpga_template rb_fpga_template_inst (
-    .clk                (clk),
-    .resetb             (resetb),
-    .address            (rb_address),
-    .data_write_in      (rb_data_write_to_reg),
-    .data_read_out      (rb_data_read_from_reg),
-    .reg_en             (rb_reg_en),
-    .write_en           (rb_write_en),
-    .sys_cfg            (sys_cfg),
-    .dsp_cfg            (dsp_cfg)
-    ); 
+// HDMI output module (5x serialization with OSER10)
+//--------------------------------------------------------------------------------------------------------
 
-//-------------------------------------------------------------------------------------------------------- 
-// Your block here                
-//-------------------------------------------------------------------------------------------------------- 
-pwm pwm_inst (
-    .clock_in(clk),
-    .reset(!resetb),
-    .duty_cycle(sys_cfg.pwm_duty),  // 0x80 -> 50% 
-    .pwm_out(pwm_out)
-); 
+// Serial data from HDMI module (before differential buffering)
+wire tmds_clk_serial;
+wire tmds_d0_serial;
+wire tmds_d1_serial;
+wire tmds_d2_serial;
+
+hdmi_top hdmi_inst (
+    .clk_serial(clk_serial),
+    .resetb(resetb),
+    .tmds_clk_serial(tmds_clk_serial),
+    .tmds_d0_serial(tmds_d0_serial),
+    .tmds_d1_serial(tmds_d1_serial),
+    .tmds_d2_serial(tmds_d2_serial)
+);
 
 //--------------------------------------------------------------------------------------------------------
-// Your block here
-//--------------------------------------------------------------------------------------------------------
+// Connect serial TMDS data directly to physical HDMI LVDS outputs
+// Using:
+//       TLVDS_OBUF primitives on Tangnano 20K 
+//       ELVDS_OBUF primitives on Tangnano 9K      
+//------------------------------------------------------------------------------------------------
+
+TLVDS_OBUF tmds_bufds_clk (
+    .I(tmds_clk_serial),
+    .O(tmds_clk_p),
+    .OB(tmds_clk_n)
+);
+
+TLVDS_OBUF tmds_bufds_d0 (
+    .I(tmds_d0_serial),
+    .O(tmds_d0_p),
+    .OB(tmds_d0_n)
+);
+
+TLVDS_OBUF tmds_bufds_d1 (
+    .I(tmds_d1_serial),
+    .O(tmds_d1_p),
+    .OB(tmds_d1_n)
+);
+
+
+TLVDS_OBUF tmds_bufds_d2 (
+    .I(tmds_d2_serial),
+    .O(tmds_d2_p),
+    .OB(tmds_d2_n)
+);
+
 
 endmodule
